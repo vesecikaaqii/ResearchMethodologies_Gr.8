@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CI/CD AI Optimization Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>CI/CD AI Optimization Simulator</h1>
+      <p class="subtitle">
+        Empirical validation of <em>Continuous Integration and Continuous Deployment Optimization
+        using Artificial Intelligence</em>
+        &mdash; D. Keqmezi, V. Cikaqi, U. Hodaj (University of Prishtina, 2026)
+      </p>
+      <p class="source-line">
+        <span class="source-label">Dataset:</span>
+        <span id="dataset-source">…</span>
+      </p>
+    </div>
+    <div class="dataset-badge" id="dataset-badge">
+      <span class="badge-label">Trained on</span>
+      <span class="badge-value" id="badge-rows">…</span>
+      <span class="badge-label">builds</span>
+    </div>
+  </header>
+
+  <section class="model-metrics">
+    <h3>Model Performance (held-out test set, 9,000 builds)</h3>
+    <div class="metrics-grid">
+      <div class="metric"><span class="metric-label">ROC-AUC</span><span class="metric-value" id="m-auc">—</span></div>
+      <div class="metric"><span class="metric-label">F1 score</span><span class="metric-value" id="m-f1">—</span></div>
+      <div class="metric"><span class="metric-label">Precision</span><span class="metric-value" id="m-prec">—</span></div>
+      <div class="metric"><span class="metric-label">Recall</span><span class="metric-value" id="m-rec">—</span></div>
+      <div class="metric"><span class="metric-label">Accuracy</span><span class="metric-value" id="m-acc">—</span></div>
+      <div class="metric"><span class="metric-label">Inference latency</span><span class="metric-value" id="m-inf">—</span></div>
+    </div>
+  </section>
+
+  <section class="hypotheses">
+    <div class="hypo">
+      <h3>Hypothesis H1</h3>
+      <p>Traditional CI/CD pipelines waste &gt;40% of compute on redundant tests.</p>
+      <span class="h-status" id="h1-status">—</span>
+    </div>
+    <div class="hypo">
+      <h3>Hypothesis H2</h3>
+      <p>AI cuts &gt;30% of pipeline time. The False Negative risk is θ-dependent — must be calibrated, not assumed.</p>
+      <span class="h-status" id="h2-status">—</span>
+    </div>
+    <div class="hypo null">
+      <h3>Null Hypothesis H<sub>0</sub></h3>
+      <p>AI has no significant impact on CI/CD performance.</p>
+      <span class="h-status" id="h0-status">—</span>
+    </div>
+    <div class="hypo formula">
+      <h3>Model mapping (1)</h3>
+      <p>T<sub>o</sub> = f(T, ΔC) &nbsp;|&nbsp; T<sub>o</sub> ⊆ T &nbsp;|&nbsp; P(Failure) &gt; θ</p>
+    </div>
+  </section>
+
+  <section class="variables-card">
+    <h3>Proposal variables ⇄ live measurements</h3>
+    <table class="vars-table">
+      <thead>
+        <tr>
+          <th>Variable (research proposal)</th>
+          <th>Type</th>
+          <th>Live value in simulator</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>AI usage in pipeline (yes / no)</td>
+          <td><span class="badge-ind">Independent</span></td>
+          <td>θ slider (continuous control)</td>
+        </tr>
+        <tr>
+          <td>ML algorithm type</td>
+          <td><span class="badge-ind">Independent</span></td>
+          <td>Random Forest (120 trees, depth 14)</td>
+        </tr>
+        <tr>
+          <td>Average build time (seconds)</td>
+          <td><span class="badge-dep">Dependent</span></td>
+          <td><span id="var-buildtime">—</span></td>
+        </tr>
+        <tr>
+          <td>Failures per 100 executions</td>
+          <td><span class="badge-dep">Dependent</span></td>
+          <td><span id="var-failures">—</span></td>
+        </tr>
+        <tr>
+          <td>Failure prediction accuracy (%)</td>
+          <td><span class="badge-dep">Dependent</span></td>
+          <td><span id="var-accuracy">—</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="controls">
+    <div class="slider-wrap">
+      <label for="theta">Probability Threshold (θ)</label>
+      <input type="range" id="theta" min="0.05" max="0.95" step="0.01" value="0.50" />
+      <div class="slider-readout">
+        <span id="theta-value">0.50</span>
+        <span class="hint">Higher θ → skips more tests → more time saved, more risk</span>
+      </div>
+      <div class="theta-marks">
+        <button type="button" class="theta-jump" data-theta="0.10">
+          📍 Conservative regime θ ≈ 0.10 (FN ≈ 1.3%, closest to paper's 1.5%)
+        </button>
+        <button type="button" class="theta-jump" data-theta="0.50">
+          ⚖️ Mid trade-off θ ≈ 0.50 (50% time saved, 34% FN)
+        </button>
+      </div>
+    </div>
+    <div class="key-metrics">
+      <div class="kpi">
+        <span class="kpi-label">Time saved</span>
+        <span class="kpi-value" id="kpi-time">—</span>
+      </div>
+      <div class="kpi danger">
+        <span class="kpi-label">False Negatives</span>
+        <span class="kpi-value" id="kpi-fn">—</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Tests skipped</span>
+        <span class="kpi-value" id="kpi-skip">—</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Model accuracy</span>
+        <span class="kpi-value" id="kpi-acc">—</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="export-bar">
+    <div class="export-info">
+      <strong>Export results</strong>
+      <span class="export-hint">
+        Move the slider to any θ, then click below to download the latest
+        model predictions as a CSV file.
+      </span>
+    </div>
+    <div class="export-buttons">
+      <button id="btn-export-snapshot" class="btn-export">
+        📥 Export CSV (current θ)
+      </button>
+      <button id="btn-export-curve" class="btn-export secondary">
+        📊 Export CSV (full calibration curve)
+      </button>
+      <span id="export-status" class="export-status"></span>
+    </div>
+  </section>
+
+  <section class="charts-grid">
+    <div class="chart-card">
+      <h2>Fig. 1 — CI/CD Build Times</h2>
+      <p class="caption">Traditional vs AI-Optimized (raw + net w/ inference overhead).</p>
+      <div class="canvas-wrap"><canvas id="chart-buildtime"></canvas></div>
+    </div>
+
+    <div class="chart-card">
+      <h2>Fig. 2 — Efficiency vs QA Risk</h2>
+      <p class="caption">Traditional pipeline (left) vs AI-Optimized pipeline (right).</p>
+      <div class="pies">
+        <div class="canvas-wrap"><canvas id="chart-pie-trad"></canvas></div>
+        <div class="canvas-wrap"><canvas id="chart-pie-ai"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-card wide">
+      <h2>Fig. 3 — Threshold Calibration: Speed vs Risk</h2>
+      <p class="caption">Live curve generated from the trained model's predictions across θ ∈ [0.05, 0.95].</p>
+      <div class="canvas-wrap"><canvas id="chart-threshold"></canvas></div>
+    </div>
+
+    <div class="chart-card wide">
+      <h2>Live Pipeline Visualization</h2>
+      <p class="caption">100 sample builds. AI decides which to RUN (green) or SKIP (gray). Red flash = False Negative — a critical bug passed through!</p>
+      <div class="pipeline-wrap">
+        <div class="pipeline-side">
+          <h4>Traditional</h4>
+          <div class="pipeline" id="pipeline-trad"></div>
+          <p class="pipeline-stat" id="stat-trad">All 100 builds executed</p>
+        </div>
+        <div class="pipeline-side">
+          <h4>AI-Optimized</h4>
+          <div class="pipeline" id="pipeline-ai"></div>
+          <p class="pipeline-stat" id="stat-ai">—</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="table-card">
+    <h2>Table I — Critical Evaluation of CI/CD Performance Metrics</h2>
+    <table id="metrics-table">
+      <thead>
+        <tr>
+          <th>Performance Metric</th>
+          <th>Traditional Method</th>
+          <th>AI Method (Random Forest)</th>
+          <th>Critical Evaluation / Impact</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Average Build Duration</td>
+          <td id="tbl-trad-time">—</td>
+          <td id="tbl-ai-time">—</td>
+          <td id="tbl-time-eval">—</td>
+        </tr>
+        <tr>
+          <td>Redundant Executions</td>
+          <td>100% baseline</td>
+          <td id="tbl-redundant">—</td>
+          <td id="tbl-red-eval">Validates H1</td>
+        </tr>
+        <tr>
+          <td>Inference Overhead</td>
+          <td>0 ms</td>
+          <td id="tbl-overhead">—</td>
+          <td>Hidden computational tax</td>
+        </tr>
+        <tr class="risk-row">
+          <td>Missed Defects (False Negatives)</td>
+          <td>0.0%</td>
+          <td id="tbl-fn">—</td>
+          <td id="tbl-fn-eval">Validates H2</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    <p>
+      Random Forest classifier &middot; scikit-learn &middot; trained on
+      <span id="footer-rows">…</span> real CI/CD build logs from
+      <span id="footer-tools">…</span>.
+      Inference latency: <span id="footer-inf">…</span> ms/row.
+    </p>
+    <p class="footer-credit">
+      Empirical component of the research proposal &mdash;
+      D. Keqmezi (250756200030), V. Cikaqi (250756200033), U. Hodaj (250756200032)
+      &middot; Faculty of Software and Computer Engineering, University of Prishtina
+    </p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
