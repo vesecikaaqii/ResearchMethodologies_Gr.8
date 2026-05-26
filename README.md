@@ -145,4 +145,3 @@ This is the most honest path on a synthetic dataset: the relationship between pr
 Empirical component of the research proposal —
 **D. Keqmezi (250756200030)**, **U. Hodaj (250756200032)**, **V. Cikaqi (250756200033)**.
 Faculty of Software and Computer Engineering, University of Prishtina, 2026.
-V. Cikaqi (250756200033)
