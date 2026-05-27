@@ -134,6 +134,19 @@ function initThresholdChart() {
       labels: [],
       datasets: [
         {
+          label: "Safe FN zone (≤ 1.5%)",
+          data: [],
+          borderColor: "rgba(63, 185, 80, 0.55)",
+          backgroundColor: "rgba(63, 185, 80, 0.18)",
+          yAxisID: "y1",
+          fill: "origin",
+          pointRadius: 0,
+          borderWidth: 1.5,
+          borderDash: [4, 4],
+          tension: 0,
+          order: 99,
+        },
+        {
           label: "Time Saved (%)",
           data: [],
           borderColor: COLORS.aiRaw,
@@ -195,17 +208,18 @@ function updateThresholdChart(theta) {
   const fnRate = thresholdCurve.map((p) => p.false_negative_pct);
 
   charts.threshold.data.labels = labels;
-  charts.threshold.data.datasets[0].data = timeSaved;
-  charts.threshold.data.datasets[1].data = fnRate;
+  charts.threshold.data.datasets[0].data = thresholdCurve.map(() => 1.5);
+  charts.threshold.data.datasets[1].data = timeSaved;
+  charts.threshold.data.datasets[2].data = fnRate;
 
   const yMax = Math.max(...timeSaved, 100);
   const marker = thresholdCurve.map((p) =>
     Math.abs(p.theta - theta) < 0.025 ? yMax : null
   );
-  charts.threshold.data.datasets[2].data = marker;
-  charts.threshold.data.datasets[2].showLine = false;
-  charts.threshold.data.datasets[2].pointRadius = marker.map((m) => (m ? 8 : 0));
-  charts.threshold.data.datasets[2].pointStyle = "triangle";
+  charts.threshold.data.datasets[3].data = marker;
+  charts.threshold.data.datasets[3].showLine = false;
+  charts.threshold.data.datasets[3].pointRadius = marker.map((m) => (m ? 8 : 0));
+  charts.threshold.data.datasets[3].pointStyle = "triangle";
   charts.threshold.update();
 }
 
@@ -494,7 +508,7 @@ async function boot() {
   const curveResp = await fetchJSON("/api/threshold-curve");
   thresholdCurve = curveResp.curve;
 
-  await refresh(0.5);
+  await refresh(0.10);
 
   const slider = document.getElementById("theta");
   let pending = null;

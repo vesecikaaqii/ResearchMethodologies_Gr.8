@@ -203,6 +203,18 @@ header .subtitle {
   font-family: "Cambria Math", "Latin Modern Math", Georgia, serif;
   font-size: 16px;
   letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.hypo.formula .formula-plain {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--muted);
+  letter-spacing: 0;
 }
 
 .hypo.null {

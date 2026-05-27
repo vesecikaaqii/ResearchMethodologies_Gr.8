@@ -43,13 +43,11 @@ The deliberately imperfect AUC is the point: the paper's central thesis — that
 ## Quick start
 
 ```powershell
-# install deps (one-off)
+
 pip install -r requirements.txt
 
-# train the model — produces backend/rf_model.joblib + model_meta.json
 python backend/train_model.py
 
-# start the Flask server + frontend
 python backend/app.py
 # then open http://127.0.0.1:5000 in a browser
 ```
